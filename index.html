@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪡 가죽공예 작업 일기</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black:   #111111;
+            --dark:    #333333;
+            --mid:     #666666;
+            --light:   #999999;
+            --border:  #dddddd;
+            --bg:      #ffffff;
+            --bg2:     #f5f5f5;
+            --bg3:     #eeeeee;
+            --shadow:  0 1px 8px rgba(0,0,0,0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg2);
+            color: var(--black);
+            min-height: 100vh;
+            font-size: 17px;
+        }
+
+        /* ── HEADER ─────────────────────────── */
+        .header {
+            background: var(--black);
+            color: #fff;
+            padding: 20px 20px 16px;
+            text-align: center;
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid #000;
+        }
+        .header h1 {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.4rem; letter-spacing: 1px; font-weight: 700;
+        }
+        .header p { font-size: 0.85rem; opacity: 0.55; margin-top: 4px; letter-spacing: 0.5px; }
+
+        /* ── USER BAR (숨김 — welcome overlay로 대체) ── */
+        .user-bar { display: none; }
+        .user-btn { display: none; }
+
+        /* ── WELCOME OVERLAY ─────────────────── */
+        #welcome-overlay {
+            position: fixed; inset: 0; background: var(--black);
+            z-index: 997; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 40px 24px;
+        }
+        #welcome-overlay.show { display: flex; }
+        .welcome-title {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.6rem; color: #fff; margin-bottom: 10px; letter-spacing: 0.5px;
+        }
+        .welcome-sub { font-size: 1rem; color: rgba(255,255,255,0.5); margin-bottom: 48px; }
+        .welcome-btns { display: flex; gap: 20px; justify-content: center; }
+        .welcome-btn {
+            background: transparent; border: 2px solid rgba(255,255,255,0.25);
+            color: #fff; font-size: 1.1rem; padding: 28px 44px;
+            cursor: pointer; font-family: 'Noto Serif KR', serif;
+            letter-spacing: 0.5px; transition: all .2s; line-height: 2;
+        }
+        .welcome-btn:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
+        .welcome-btn .icon { display: block; font-size: 2rem; margin-bottom: 6px; }
+        .welcome-note { font-size: 0.8rem; color: rgba(255,255,255,0.3); margin-top: 36px; }
+        /* 헤더에 현재 사용자 표시 */
+        .header-user { font-size: 0.8rem; opacity: 0.5; margin-top: 2px; }
+
+        /* ── TABS ───────────────────────────── */
+        .tabs {
+            display: flex; background: var(--bg);
+            border-bottom: 1.5px solid var(--border);
+            overflow-x: auto; position: sticky; top: 73px; z-index: 90;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            padding: 14px 18px; border: none; background: transparent;
+            font-size: 0.95rem; cursor: pointer; white-space: nowrap;
+            color: var(--light);
+            font-family: 'Noto Sans KR', sans-serif;
+            border-bottom: 2.5px solid transparent;
+            transition: all .15s; flex-shrink: 0;
+        }
+        .tab.active { color: var(--black); border-bottom-color: var(--black); font-weight: 700; }
+
+        /* ── LAYOUT ─────────────────────────── */
+        .content { max-width: 740px; margin: 0 auto; padding: 20px 16px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ── SECTION HEADER ─────────────────── */
+        .sec-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin: 0; padding: 12px 0 10px;
+            position: sticky; top: 113px; z-index: 70;
+            background: var(--bg2);
+        }
+        .sec-header:first-child { padding-top: 4px; }
+        .sec-title {
+            font-size: 1.05rem; font-weight: 700;
+            color: var(--black); display: flex; align-items: center; gap: 6px;
+            letter-spacing: -0.2px;
+        }
+
+        /* ── MONTH DIVIDER ───────────────────── */
+        .month-divider {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.82rem; color: var(--light);
+            margin: 20px 0 8px; letter-spacing: 0.3px;
+        }
+        .month-divider::before, .month-divider::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+
+        /* ── PROJECT CARDS ──────────────────── */
+        .proj-card {
+            background: var(--bg);
+            border-left: 3px solid var(--black);
+            margin-bottom: 10px; padding: 16px 16px 14px;
+            box-shadow: var(--shadow);
+        }
+        .proj-card.done { border-left-color: var(--light); }
+        .proj-name {
+            font-size: 1.08rem; font-weight: 700; color: var(--black); margin-bottom: 3px;
+        }
+        .proj-card.done .proj-name { color: var(--mid); }
+        .proj-meta { font-size: 0.82rem; color: var(--light); line-height: 1.6; }
+        .proj-done-period {
+            display: inline-block; font-size: 0.79rem; color: var(--mid);
+            background: var(--bg3); padding: 2px 8px; margin-top: 5px; letter-spacing: 0.2px;
+        }
+        .proj-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .proj-header-left { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+        /* 제목 영역 클릭으로 펼치기/접기 */
+        .proj-header-left { cursor: pointer; user-select: none; }
+        .proj-header-left:hover .proj-name { color: var(--mid); }
+        .proj-actions { display: none; }
+        .btn-proj {
+            padding: 7px 14px; border-radius: 2px; font-size: 0.9rem;
+            cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all .15s;
+        }
+        .btn-proj-write { border: 1.5px solid var(--black); background: var(--black); color: #fff; }
+        .btn-proj-complete {
+            border: 1.5px solid var(--border); background: transparent;
+            color: var(--light); flex-shrink: 0; font-size: 0.85rem;
+        }
+        .btn-proj-complete:hover { border-color: var(--dark); color: var(--dark); }
+        .proj-write-row {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+        }
+        .proj-complete-hint { font-size: 0.75rem; color: var(--light); text-align: right; }
+        .proj-done-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .btn-proj-restore {
+            border: 1.5px solid var(--border); background: transparent;
+            color: var(--mid); font-size: 0.85rem; padding: 5px 12px;
+            border-radius: 2px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+            transition: all .15s;
+        }
+        .btn-proj-restore:hover { border-color: var(--black); color: var(--black); }
+        .btn-proj-del {
+            border: 1.5px solid #ffcccc; background: transparent;
+            color: #cc4444; font-size: 0.85rem; padding: 5px 12px;
+            border-radius: 2px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+            transition: all .15s;
+        }
+        .btn-proj-del:hover { border-color: #cc4444; background: #fff5f5; }
+        .proj-logs { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; display: none; }
+        .proj-logs.open { display: block; }
+        /* 일지 카드는 프로젝트 카드 안에 있으므로 왼쪽 선 제거 */
+        .proj-logs .card { border-left: none; }
+        /* new-project form */
+        .new-proj-form {
+            background: var(--bg); border: 1.5px dashed var(--border);
+            border-radius: 2px; padding: 16px; margin-bottom: 10px; display: none;
+        }
+        .new-proj-form.open { display: block; }
+        .new-proj-input {
+            width: 100%; border: 1px solid var(--border); border-radius: 2px;
+            padding: 11px 12px; font-size: 1rem;
+            font-family: 'Noto Sans KR', sans-serif; margin-bottom: 10px; color: var(--black);
+        }
+        .new-proj-input:focus { outline: none; border-color: var(--black); }
+
+        /* ── SCROLL-TO-TOP ───────────────────── */
+        #scroll-top {
+            position: fixed; bottom: 24px; right: 20px;
+            background: var(--black); color: #fff;
+            border: none; border-radius: 2px;
+            width: 44px; height: 44px; font-size: 1.2rem;
+            cursor: pointer; display: none; z-index: 200;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+        }
+        #scroll-top.show { display: flex; align-items: center; justify-content: center; }
+
+        /* ── CARD ───────────────────────────── */
+        .card {
+            background: var(--bg); border-radius: 0;
+            padding: 18px 20px; margin-bottom: 1px;
+            box-shadow: none;
+            border-left: 3px solid var(--black);
+            border-bottom: 1px solid var(--border);
+            animation: fadeIn .2s ease;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(4px);} to { opacity:1; transform:none;} }
+        .card-meta {
+            font-size: 0.82rem; color: var(--light);
+            display: flex; justify-content: space-between; margin-bottom: 10px;
+            letter-spacing: 0.2px;
+        }
+        .card-author { font-weight: 700; color: var(--black); }
+        .card-content {
+            font-size: 1.05rem; line-height: 1.75;
+            white-space: pre-wrap; word-break: break-word;
+            color: var(--dark);
+        }
+        .card-link {
+            display: inline-flex; align-items: center; gap: 4px;
+            margin-top: 10px; color: var(--black); text-decoration: underline;
+            font-size: 0.9rem; padding: 0;
+            word-break: break-all; text-underline-offset: 3px;
+        }
+
+        /* ── CARD PHOTOS ────────────────────── */
+        .card-photos { display: flex; gap: 4px; margin-top: 12px; }
+        .card-photo  { flex: 1; overflow: hidden; cursor: pointer; max-width: 50%; }
+        .card-photo img {
+            width: 100%; aspect-ratio: 4/3; object-fit: cover;
+            display: block; transition: opacity .2s;
+        }
+        .card-photo:hover img { opacity: 0.85; }
+
+        /* ── CARD ACTIONS ───────────────────── */
+        .card-actions {
+            display: flex; gap: 8px; margin-top: 14px;
+            padding-top: 12px; border-top: 1px solid var(--bg3);
+        }
+        /* 수정/삭제 버튼: 기본 숨김, CSS로 자기 글에만 표시 */
+        .post-own-btns { display: none; gap: 6px; }
+        body[data-user="민형"] .post-own-btns[data-author="민형"],
+        body[data-user="소연"] .post-own-btns[data-author="소연"] {
+            display: inline-flex;
+        }
+        .btn-edit-post, .btn-del-post {
+            background: transparent; border: 1px solid var(--border);
+            border-radius: 2px; font-size: 0.78rem; padding: 3px 8px;
+            cursor: pointer; font-family: 'Noto Sans KR', sans-serif; color: var(--light);
+        }
+        .btn-del-post:hover  { border-color: #cc3333; color: #cc3333; }
+        .btn-edit-post:hover { border-color: var(--dark); color: var(--dark); }
+        .btn-heart, .btn-comment {
+            display: flex; align-items: center; gap: 5px;
+            background: none; border: 1px solid var(--border);
+            border-radius: 2px; padding: 7px 16px;
+            font-size: 0.92rem; cursor: pointer;
+            color: var(--mid); font-family: 'Noto Sans KR', sans-serif;
+            transition: all .15s;
+        }
+        .btn-heart:hover { background: var(--bg2); }
+        .btn-heart.liked { background: var(--black); border-color: var(--black); color: #fff; }
+
+        /* ── COMMENTS ───────────────────────── */
+        .comments-section { margin-top: 14px; display: none; }
+        .comment {
+            background: var(--bg2); border-left: 2px solid var(--border);
+            padding: 10px 14px; margin-bottom: 6px;
+        }
+        .comment-author { font-size: 0.85rem; font-weight: 700; color: var(--black); }
+        .comment-text   { font-size: 0.98rem; margin-top: 3px; line-height: 1.6; color: var(--dark); }
+        .comment-time   { font-size: 0.78rem; color: var(--light); margin-top: 3px; }
+        .comment-input-row { display: flex; gap: 8px; margin-top: 10px; }
+        .comment-input {
+            flex: 1; border: 1px solid var(--border); border-radius: 2px;
+            padding: 10px 14px; font-size: 1rem;
+            font-family: 'Noto Sans KR', sans-serif; background: var(--bg);
+        }
+        .comment-input:focus { outline: none; border-color: var(--black); }
+
+        /* ── WRITE FORM ─────────────────────── */
+        .write-form {
+            background: var(--bg); border-radius: 0;
+            padding: 18px 20px; margin-bottom: 2px;
+            border: 1px solid var(--border);
+            border-top: 2px solid var(--black);
+            display: none;
+        }
+        .write-form.open { display: block; animation: fadeIn .2s ease; }
+        .form-label {
+            font-size: 0.88rem; font-weight: 700;
+            color: var(--dark); margin-bottom: 7px; display: block;
+            letter-spacing: 0.2px;
+        }
+        .form-textarea {
+            width: 100%; border: 1px solid var(--border); border-radius: 2px;
+            padding: 12px; font-size: 1rem;
+            font-family: 'Noto Sans KR', sans-serif;
+            resize: vertical; min-height: 90px; margin-bottom: 12px;
+            color: var(--black); line-height: 1.65;
+        }
+        .form-textarea:focus { outline: none; border-color: var(--black); }
+        .form-input {
+            width: 100%; border: 1px solid var(--border); border-radius: 2px;
+            padding: 11px 12px; font-size: 1rem;
+            font-family: 'Noto Sans KR', sans-serif; margin-bottom: 12px;
+            color: var(--black);
+        }
+        .form-input:focus { outline: none; border-color: var(--black); }
+        .form-row { display: flex; gap: 8px; justify-content: flex-end; }
+
+        /* ── PHOTO UPLOAD ────────────────────── */
+        .photo-zone {
+            border: 1.5px dashed var(--border); border-radius: 2px;
+            padding: 14px; text-align: center; cursor: pointer;
+            font-size: 0.95rem; color: var(--mid);
+            margin-bottom: 10px; transition: all .15s;
+            background: var(--bg2); user-select: none;
+        }
+        .photo-zone:hover { border-color: var(--black); background: var(--bg3); color: var(--black); }
+        .photo-zone.full  { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+        .zone-sub { font-size: 0.8rem; color: var(--light); margin-top: 4px; }
+        .photo-preview { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .prev-item { position: relative; width: 82px; height: 82px; flex-shrink: 0; }
+        .prev-item img {
+            width: 82px; height: 82px; object-fit: cover;
+            border-radius: 0; border: 1.5px solid var(--border); display: block;
+        }
+        .prev-rm {
+            position: absolute; top: -7px; right: -7px;
+            width: 20px; height: 20px; border-radius: 50%;
+            background: var(--black); color: #fff;
+            border: 2px solid var(--bg); cursor: pointer;
+            font-size: 0.72rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            line-height: 1; padding: 0;
+        }
+        .upload-notice {
+            font-size: 0.85rem; color: var(--mid);
+            margin-bottom: 8px; display: none;
+            animation: blink 1s ease-in-out infinite;
+        }
+        .upload-notice.show { display: block; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        /* ── BUTTONS ────────────────────────── */
+        .btn-add {
+            background: var(--black); color: #fff;
+            border: none; border-radius: 2px;
+            padding: 10px 22px; font-size: 0.95rem;
+            cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 500; letter-spacing: 0.3px; transition: opacity .15s;
+        }
+        .btn-add:hover { opacity: 0.75; }
+        .btn-add:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn-cancel {
+            background: none; border: 1px solid var(--border);
+            border-radius: 2px; padding: 10px 18px;
+            font-size: 0.95rem; cursor: pointer;
+            font-family: 'Noto Sans KR', sans-serif; color: var(--mid);
+        }
+        .btn-cancel:hover { border-color: var(--dark); color: var(--dark); }
+
+        /* ── CATEGORY PILLS ─────────────────── */
+        .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .pill {
+            padding: 8px 18px; border-radius: 2px; font-size: 0.92rem;
+            cursor: pointer; border: 1.5px solid var(--border);
+            background: transparent; color: var(--mid);
+            font-family: 'Noto Sans KR', sans-serif; transition: all .15s;
+        }
+        .pill.active { background: var(--black); color: #fff; border-color: var(--black); }
+
+        /* ── TYPE SELECTOR ──────────────────── */
+        .type-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .type-btn {
+            padding: 8px 16px; border-radius: 2px; font-size: 0.92rem;
+            cursor: pointer; border: 1.5px solid var(--border);
+            background: transparent; color: var(--mid);
+            font-family: 'Noto Sans KR', sans-serif; transition: all .15s;
+        }
+        .type-btn.active { background: var(--black); color: #fff; border-color: var(--black); }
+
+        /* ── HOME GREETING ──────────────────── */
+        .home-card {
+            background: var(--black);
+            color: #fff; padding: 28px 24px;
+            margin-bottom: 24px;
+        }
+        .home-card h2 { font-family: 'Noto Serif KR', serif; font-size: 1.3rem; margin-bottom: 8px; font-weight: 700; }
+        .home-card p  { font-size: 0.95rem; opacity: 0.7; line-height: 1.7; }
+
+        /* ── PROFILE BANNER ─────────────────── */
+        .profile-banner {
+            background: var(--bg);
+            padding: 20px 20px; margin-bottom: 4px;
+            border-left: 4px solid var(--black);
+            border-bottom: 1px solid var(--border);
+        }
+        .profile-banner .name {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.2rem; font-weight: 700; color: var(--black); margin-bottom: 6px;
+        }
+        .profile-banner .desc { font-size: 0.95rem; color: var(--mid); line-height: 1.65; }
+
+        /* ── EMPTY / LOADING ────────────────── */
+        .empty   { text-align: center; color: var(--light); padding: 32px; font-size: 1rem; }
+        .loading { text-align: center; padding: 32px; color: var(--light); }
+        .spinner { display: inline-block; animation: spin 1s linear infinite; font-size: 1.4rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── SETUP MODAL ────────────────────── */
+        #setup-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.75); z-index: 999;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        #setup-overlay.show { display: flex; }
+        .setup-box {
+            background: #fff; border-radius: 0; padding: 32px 28px;
+            max-width: 440px; width: 100%;
+            border-top: 4px solid var(--black);
+            box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+        }
+        .setup-box h2 { font-family: 'Noto Serif KR', serif; font-size: 1.2rem; margin-bottom: 12px; color: var(--black); }
+        .setup-box p  { font-size: 0.95rem; color: var(--dark); line-height: 1.7; margin-bottom: 14px; }
+        .setup-box textarea {
+            width: 100%; height: 130px; border: 1px solid var(--border);
+            border-radius: 2px; padding: 10px; font-size: 0.85rem;
+            font-family: monospace; resize: vertical; margin-bottom: 12px;
+        }
+        .setup-box textarea:focus { outline: none; border-color: var(--black); }
+        .setup-link { color: var(--black); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+        /* ── LIGHTBOX ───────────────────────── */
+        #lightbox {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 9999; display: none;
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        #lightbox.open { display: flex; }
+        #lightbox img  { max-width: 100%; max-height: 90vh; object-fit: contain; }
+        #lb-close {
+            position: fixed; top: 14px; right: 18px;
+            background: none; border: none; color: #fff;
+            font-size: 2.4rem; cursor: pointer; line-height: 1; z-index: 10000;
+        }
+
+        /* ── TOAST ──────────────────────────── */
+        .toast {
+            position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+            background: var(--black); color: #fff;
+            padding: 12px 24px; border-radius: 2px;
+            font-size: 0.95rem; z-index: 500; opacity: 0;
+            transition: opacity .3s; pointer-events: none;
+            white-space: nowrap; letter-spacing: 0.3px;
+        }
+        .toast.show { opacity: 1; }
+
+        /* ── DIVIDER ────────────────────────── */
+        .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+        /* ── RESPONSIVE ─────────────────────── */
+        @media (max-width: 480px) {
+            body { font-size: 16px; }
+            .header h1 { font-size: 1.2rem; }
+            .content { padding: 14px 12px; }
+            .card { padding: 16px; }
+            /* 탭이 한 화면에 모두 보이도록 */
+            .tabs { overflow-x: hidden; }
+            .tab { flex: 1; padding: 11px 4px; font-size: 0.78rem;
+                   text-align: center; white-space: normal; line-height: 1.25; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════ SETUP MODAL -->
+<div id="setup-overlay">
+    <div class="setup-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h2 style="margin:0;">🪡 가죽공예 작업 일기 설정</h2>
+            <button id="setup-close-btn" onclick="document.getElementById('setup-overlay').classList.remove('show')" style="display:none;background:transparent;border:none;font-size:1.4rem;cursor:pointer;color:var(--mid);line-height:1;">×</button>
+        </div>
+        <p>
+            처음 한 번만 설정하면 돼요!<br>
+            <a class="setup-link" href="https://console.firebase.google.com" target="_blank">Firebase 콘솔</a>에서 프로젝트를 만들고,<br>
+            웹 앱 설정의 <strong>firebaseConfig</strong> 내용을 아래에 붙여넣으세요.
+        </p>
+        <p style="font-size:0.78rem; background:var(--bg3); padding:10px; border-radius:2px; margin-bottom:12px;">
+            💡 Firebase 콘솔 → 프로젝트 설정(⚙️) → 아래로 스크롤 →<br>
+            <strong>"앱 추가" → &lt;/&gt; 웹</strong> → 닉네임 입력 → "앱 등록"<br>
+            → 나오는 <code>{ ... }</code> 코드 전체 복사 후 아래에 붙여넣기
+        </p>
+        <textarea id="firebase-config-input" placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+
+        <div style="height:1px;background:var(--border);margin:14px 0;"></div>
+        <p style="font-size:0.86rem;font-weight:700;color:var(--black);margin-bottom:6px;">📷 사진 업로드 설정 (Cloudinary — 무료)</p>
+        <p style="font-size:0.78rem;color:var(--mid);line-height:1.6;margin-bottom:10px;">
+            <a class="setup-link" href="https://cloudinary.com" target="_blank">cloudinary.com</a> 무료 가입 →
+            대시보드의 <strong>Cloud Name</strong> 복사<br>
+            → Settings → Upload → Add upload preset →<br>
+            <strong>Signing Mode: Unsigned</strong> 선택 → Save → Preset name 복사
+        </p>
+        <div style="display:flex;gap:8px;margin-bottom:4px;">
+            <div style="flex:1;">
+                <label class="form-label">Cloud Name</label>
+                <input class="form-input" id="cld-cloud" placeholder="예: dxyz12abc" style="margin-bottom:0;">
+            </div>
+            <div style="flex:1;">
+                <label class="form-label">Upload Preset</label>
+                <input class="form-input" id="cld-preset" placeholder="예: leather_diary" style="margin-bottom:0;">
+            </div>
+        </div>
+        <p style="font-size:0.72rem;color:#bbb;margin-bottom:12px;">사진 없이 글만 쓸 거라면 비워도 돼요.</p>
+
+        <div class="form-row">
+            <button class="btn-add" style="width:100%;" onclick="applyFirebaseConfig()">저장하고 시작하기 🚀</button>
+        </div>
+        <p style="font-size:0.75rem; color:#bbb; margin-top:10px; text-align:center;">
+            설정은 이 기기에 저장되므로 다음에는 입력 불필요
+        </p>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════ LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()">
+    <button id="lb-close" onclick="closeLightbox()">×</button>
+    <img id="lb-img" src="" alt="확대 이미지" onclick="event.stopPropagation()">
+</div>
+
+<!-- ════════════════════════════════════════ WELCOME -->
+<div id="welcome-overlay">
+    <div class="welcome-title">🪡 가죽공예 작업 일기</div>
+    <div class="welcome-sub">안녕하세요! 저는 누구인가요?</div>
+    <div class="welcome-btns">
+        <button class="welcome-btn" onclick="selectUser('민형')">
+            <span class="icon">✂️</span>민형
+        </button>
+        <button class="welcome-btn" onclick="selectUser('소연')">
+            <span class="icon">🌿</span>소연
+        </button>
+    </div>
+    <div class="welcome-note">한 번만 선택하면 다음부터 자동으로 접속돼요</div>
+    <button onclick="document.getElementById('welcome-overlay').classList.remove('show')"
+        id="welcome-cancel-btn"
+        style="display:none;margin-top:20px;background:transparent;border:1px solid rgba(255,255,255,0.2);
+               color:rgba(255,255,255,0.4);padding:8px 20px;cursor:pointer;font-size:0.85rem;
+               font-family:'Noto Sans KR',sans-serif;">취소</button>
+</div>
+
+<!-- ════════════════════════════════════════ HEADER -->
+<div class="header">
+    <h1>🪡 가죽공예 작업 일기</h1>
+    <p id="header-user-label">민형 &amp; 소연의 작업실 이야기</p>
+    <button onclick="openSetup()" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);background:transparent;border:1px solid rgba(255,255,255,0.4);color:#fff;padding:5px 10px;border-radius:2px;font-size:0.8rem;cursor:pointer;">⚙ 설정</button>
+</div>
+
+<!-- ════════════════════════════════════════ USER BAR -->
+<div class="user-bar">
+    <span>나는:</span>
+    <button class="user-btn" id="btn-minhy"  onclick="setUser('민형')">✂️ 민형</button>
+    <button class="user-btn" id="btn-soyeon" onclick="setUser('소연')">🌿 소연</button>
+</div>
+
+<!-- ════════════════════════════════════════ TABS -->
+<div class="tabs">
+    <button class="tab active" data-tab="home"   onclick="switchTab('home',   this)">🏠 홈</button>
+    <button class="tab"        data-tab="me"     onclick="switchTab('me',     this)">✂️ 민형의 공간</button>
+    <button class="tab"        data-tab="her"    onclick="switchTab('her',    this)">🌿 소연의 공간</button>
+    <button class="tab"        data-tab="shared" onclick="switchTab('shared', this)">💛 공유 공간</button>
+</div>
+
+<!-- ════════════════════════════════════════ CONTENT -->
+<div class="content">
+
+    <!-- ── 홈 탭 ─────────────────────────────── -->
+    <div class="tab-content active" id="tab-home">
+        <div class="home-card">
+            <h2 id="home-title">🪡 작업실에 오신 걸 환영해요</h2>
+            <p id="home-subtitle">위에서 이름을 선택하면 글을 쓸 수 있어요.<br>말 안 해도 통하는 두 사람의 작업 일기 ❤️</p>
+        </div>
+        <div class="sec-header">
+            <div class="sec-title">📌 최근 활동 (전체)</div>
+        </div>
+        <div id="home-feed"><div class="loading"><span class="spinner">⟳</span></div></div>
+    </div>
+
+    <!-- ── 민형의 공간 ─────────────────────────── -->
+    <div class="tab-content" id="tab-me">
+        <div class="profile-banner">
+            <div class="name">✂️ 민형의 작업실</div>
+            <div class="desc">손끝에서 이야기가 흘러나오는 직관형 작업자.<br>말하지 않아도 느끼는 감성으로 가죽을 빚어요.<br>시간이 지날수록 더 깊어지는 작업 세계.</div>
+        </div>
+
+        <!-- 지금 하고 있는 작업 (프로젝트 기반) -->
+        <div class="sec-header">
+            <div class="sec-title">🔨 지금 하고 있는 작업</div>
+            <button class="btn-add" onclick="openNewProject('me')">+ 새작업</button>
+        </div>
+        <div class="new-proj-form" id="newproj-me">
+            <label class="form-label">프로젝트 이름을 정해봐요</label>
+            <input class="new-proj-input" id="newproj-name-me"
+                   placeholder="예: 에르메스 지갑, 퍼터피커 열쇠고리..."
+                   onkeydown="if(event.key==='Enter') createProject('me')">
+            <div class="form-row">
+                <button class="btn-cancel" onclick="closeNewProject('me')">취소</button>
+                <button class="btn-add" onclick="createProject('me')">시작하기 🚀</button>
+            </div>
+        </div>
+        <div id="projects-me-active"><div class="loading"><span class="spinner">⟳</span></div></div>
+
+        <!-- 완료된 작업 -->
+        <div class="sec-header" style="margin-top:16px;">
+            <div class="sec-title">✅ 완료된 작업</div>
+        </div>
+        <div id="projects-me-done"><div class="empty">완료된 작업이 아직 없어요. 파이팅! ✂️</div></div>
+
+        <!-- 작업 계획 -->
+        <div class="sec-header" style="margin-top:24px;">
+            <div class="sec-title">📅 앞으로의 작업 계획</div>
+            <button class="btn-add" onclick="openForm('me','plan')">+ 추가</button>
+        </div>
+        <div class="write-form" id="form-me-plan">
+            <label class="form-label">앞으로의 작업 계획을 적어봐요.</label>
+            <textarea class="form-textarea" id="text-me-plan" placeholder="다음에 만들고 싶은 것, 목표하는 일정 등..."></textarea>
+            <label class="form-label">📷 참고 사진 (최대 2장 · 자동 압축)</label>
+            <div class="photo-zone" id="zone-me-plan" onclick="document.getElementById('ph-me-plan').click()">
+                📷 사진 선택하기
+                <div class="zone-sub">선택 후 자동으로 압축됩니다</div>
+            </div>
+            <input type="file" id="ph-me-plan" accept="image/*" multiple style="display:none"
+                   onchange="handlePhotos(this,'me-plan')">
+            <div class="photo-preview" id="prev-me-plan"></div>
+            <div class="upload-notice" id="upn-me-plan">⏳ 사진 압축 및 업로드 중...</div>
+            <div class="form-row">
+                <button class="btn-cancel" onclick="closeForm('me-plan')">취소</button>
+                <button class="btn-add" id="submit-me-plan" onclick="submitPost('me','plan')">올리기</button>
+            </div>
+        </div>
+        <div id="posts-me-plan"><div class="loading"><span class="spinner">⟳</span></div></div>
+    </div>
+
+    <!-- ── 소연의 공간 ─────────────────────────── -->
+    <div class="tab-content" id="tab-her">
+        <div class="profile-banner">
+            <div class="name">🌿 소연의 작업실</div>
+            <div class="desc">아름다움을 본능적으로 알아보는 탐미적 감각의 소유자.<br>섬세한 손길로 가죽에 이야기를 새기는 작업자.<br>나이 들수록 더 빛나는, 늦게 피는 꽃.</div>
+        </div>
+
+        <!-- 지금 하고 있는 작업 (프로젝트 기반) -->
+        <div class="sec-header">
+            <div class="sec-title">🔨 지금 하고 있는 작업</div>
+            <button class="btn-add" onclick="openNewProject('her')">+ 새작업</button>
+        </div>
+        <div class="new-proj-form" id="newproj-her">
+            <label class="form-label">프로젝트 이름을 정해봐요</label>
+            <input class="new-proj-input" id="newproj-name-her"
+                   placeholder="예: 에르메스 지갑, 퍼터피커 열쇠고리..."
+                   onkeydown="if(event.key==='Enter') createProject('her')">
+            <div class="form-row">
+                <button class="btn-cancel" onclick="closeNewProject('her')">취소</button>
+                <button class="btn-add" onclick="createProject('her')">시작하기 🚀</button>
+            </div>
+        </div>
+        <div id="projects-her-active"><div class="loading"><span class="spinner">⟳</span></div></div>
+
+        <!-- 완료된 작업 -->
+        <div class="sec-header" style="margin-top:16px;">
+            <div class="sec-title">✅ 완료된 작업</div>
+        </div>
+        <div id="projects-her-done"><div class="empty">완료된 작업이 아직 없어요. 파이팅! 🌿</div></div>
+
+        <!-- 작업 계획 -->
+        <div class="sec-header" style="margin-top:24px;">
+            <div class="sec-title">📅 앞으로의 작업 계획</div>
+            <button class="btn-add" onclick="openForm('her','plan')">+ 추가</button>
+        </div>
+        <div class="write-form" id="form-her-plan">
+            <label class="form-label">앞으로의 작업 계획을 적어봐요.</label>
+            <textarea class="form-textarea" id="text-her-plan" placeholder="다음에 만들고 싶은 것, 목표하는 일정 등..."></textarea>
+            <label class="form-label">📷 참고 사진 (최대 2장 · 자동 압축)</label>
+            <div class="photo-zone" id="zone-her-plan" onclick="document.getElementById('ph-her-plan').click()">
+                📷 사진 선택하기
+                <div class="zone-sub">선택 후 자동으로 압축됩니다</div>
+            </div>
+            <input type="file" id="ph-her-plan" accept="image/*" multiple style="display:none"
+                   onchange="handlePhotos(this,'her-plan')">
+            <div class="photo-preview" id="prev-her-plan"></div>
+            <div class="upload-notice" id="upn-her-plan">⏳ 사진 압축 및 업로드 중...</div>
+            <div class="form-row">
+                <button class="btn-cancel" onclick="closeForm('her-plan')">취소</button>
+                <button class="btn-add" id="submit-her-plan" onclick="submitPost('her','plan')">올리기</button>
+            </div>
+        </div>
+        <div id="posts-her-plan"><div class="loading"><span class="spinner">⟳</span></div></div>
+    </div>
+
+    <!-- ── 공유 공간 ───────────────────────────── -->
+    <div class="tab-content" id="tab-shared">
+        <div class="profile-banner" style="border-left-color: var(--mid);">
+            <div class="name">💛 말 안 해도 통하는 공간</div>
+            <div class="desc">꿀팁, 제품 추천 링크, 좋은 아이디어를 서로 공유해요.<br>서로를 가장 잘 아는 두 사람의 작업 창고.</div>
+        </div>
+
+        <!-- 카테고리 필터 -->
+        <div class="pills" style="margin-top:14px;">
+            <button class="pill active" data-filter="all"  onclick="filterShared('all',  this)">전체</button>
+            <button class="pill"        data-filter="tip"  onclick="filterShared('tip',  this)">🔑 꿀팁</button>
+            <button class="pill"        data-filter="link" onclick="filterShared('link', this)">🛒 제품 추천</button>
+            <button class="pill"        data-filter="idea" onclick="filterShared('idea', this)">✨ 아이디어</button>
+        </div>
+
+        <div class="sec-header">
+            <div class="sec-title">공유 내용</div>
+            <button class="btn-add" onclick="openForm('shared','tip')">+ 공유하기</button>
+        </div>
+
+        <div class="write-form" id="form-shared-tip">
+            <div class="type-selector">
+                <button class="type-btn active" id="stype-tip"  onclick="setSharedType('tip',  this)">🔑 꿀팁</button>
+                <button class="type-btn"        id="stype-link" onclick="setSharedType('link', this)">🛒 제품 추천</button>
+                <button class="type-btn"        id="stype-idea" onclick="setSharedType('idea', this)">✨ 아이디어</button>
+            </div>
+            <label class="form-label">내용</label>
+            <textarea class="form-textarea" id="text-shared-tip" placeholder="공유하고 싶은 꿀팁, 아이디어를 적어봐요..."></textarea>
+            <label class="form-label">링크 (선택)</label>
+            <input  class="form-input" type="url" id="link-shared-tip" placeholder="https://...">
+            <label class="form-label">📷 사진 (최대 2장 · 자동 압축)</label>
+            <div class="photo-zone" id="zone-shared-tip" onclick="document.getElementById('ph-shared-tip').click()">
+                📷 사진 선택하기
+                <div class="zone-sub">선택 후 자동으로 압축됩니다</div>
+            </div>
+            <input type="file" id="ph-shared-tip" accept="image/*" multiple style="display:none"
+                   onchange="handlePhotos(this,'shared-tip')">
+            <div class="photo-preview" id="prev-shared-tip"></div>
+            <div class="upload-notice" id="upn-shared-tip">⏳ 사진 압축 및 업로드 중...</div>
+            <div class="form-row">
+                <button class="btn-cancel" onclick="closeForm('shared-tip')">취소</button>
+                <button class="btn-add" id="submit-shared-tip" onclick="submitShared()">공유하기</button>
+            </div>
+        </div>
+
+        <div id="posts-shared"><div class="loading"><span class="spinner">⟳</span></div></div>
+    </div>
+
+</div><!-- /.content -->
+
+<!-- ════════════════════════════════════════ SCROLL TOP -->
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="맨 위로">↑</button>
+
+<!-- ════════════════════════════════════════ TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════════ FIREBASE + APP LOGIC -->
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+    getFirestore, collection, addDoc, doc, updateDoc, deleteDoc,
+    increment, onSnapshot, query, orderBy, where, serverTimestamp, getDocs
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+// ── 설정 ─────────────────────────────────────────────────────
+let db = null;
+let cloudinaryConfig = null;   // { cloudName, uploadPreset }
+const SAVED_KEY = 'craftFirebaseConfig';
+const SAVED_CLD  = 'craftCloudinaryConfig';
+
+// ★ 기본 설정 (코드에 내장 — 소연은 설정 불필요)
+const DEFAULT_FIREBASE = {
+    apiKey: "AIzaSyDSHqMoaYUrGQsP5U0IJ9VSKD7F5pG06zg",
+    authDomain: "studio-sosohan.firebaseapp.com",
+    projectId: "studio-sosohan",
+    storageBucket: "studio-sosohan.firebasestorage.app",
+    messagingSenderId: "618963837921",
+    appId: "1:618963837921:web:35cf412d56a150e1a268a0"
+};
+const DEFAULT_CLOUDINARY = { cloudName: 'dbc6984yr', uploadPreset: 'ngqg1x7w' };
+
+function tryLoadSavedConfig() {
+    // localStorage 우선, 없으면 내장 기본값 사용
+    try {
+        const cld = localStorage.getItem(SAVED_CLD);
+        cloudinaryConfig = cld ? JSON.parse(cld) : DEFAULT_CLOUDINARY;
+        const saved = localStorage.getItem(SAVED_KEY);
+        startApp(saved ? JSON.parse(saved) : DEFAULT_FIREBASE);
+        return true;
+    } catch(e) {
+        try {
+            cloudinaryConfig = DEFAULT_CLOUDINARY;
+            startApp(DEFAULT_FIREBASE);
+            return true;
+        } catch(e2) {}
+    }
+    return false;
+}
+
+window.applyFirebaseConfig = function() {
+    const raw = document.getElementById('firebase-config-input').value.trim();
+    try {
+        // const firebaseConfig = { ... }; 전체를 붙여넣어도 작동하도록 처리
+        let jsonStr = raw
+            .replace(/^const\s+\w+\s*=\s*/, '')  // "const firebaseConfig = " 제거
+            .replace(/;?\s*$/, '');               // 끝의 세미콜론 제거
+        if (!jsonStr.startsWith('{')) jsonStr = `{${jsonStr}}`;
+
+        // JS 객체 리터럴 → JSON 변환 (따옴표 없는 키 처리)
+        let cfg;
+        try {
+            cfg = JSON.parse(jsonStr);
+        } catch(e) {
+            cfg = new Function('return (' + jsonStr + ')')();
+        }
+        if (!cfg.projectId) throw new Error('projectId 없음');
+        localStorage.setItem(SAVED_KEY, JSON.stringify(cfg));
+
+        // Cloudinary 설정 저장 (선택)
+        const cloudName    = document.getElementById('cld-cloud').value.trim();
+        const uploadPreset = document.getElementById('cld-preset').value.trim();
+        if (cloudName && uploadPreset) {
+            cloudinaryConfig = { cloudName, uploadPreset };
+            localStorage.setItem(SAVED_CLD, JSON.stringify(cloudinaryConfig));
+        }
+
+        document.getElementById('setup-overlay').classList.remove('show');
+        startApp(cfg);
+        showToast('연결 완료! 🎉');
+    } catch(e) {
+        alert('Firebase 설정 형식이 올바르지 않아요.\n{ } 안쪽 내용을 그대로 붙여넣어 주세요.');
+    }
+};
+
+function startApp(cfg) {
+    const app = getApps().length > 0 ? getApp() : initializeApp(cfg);
+    db = getFirestore(app);
+    // initSubscriptions는 항상 먼저 실행 (setUser는 아직 미정의일 수 있음)
+    initSubscriptions();
+    // 사용자 초기화는 별도 블록에서 (setUser 정의 후) 처리함
+}
+
+window.openSetup = function() {
+    // 저장된 값 or 기본값 자동 채우기
+    const savedFb = localStorage.getItem(SAVED_KEY);
+    try {
+        document.getElementById('firebase-config-input').value =
+            savedFb || JSON.stringify(DEFAULT_FIREBASE, null, 2);
+    } catch(e) {}
+    const cld = (() => { try { return JSON.parse(localStorage.getItem(SAVED_CLD)); } catch(e) { return null; } })()
+             || DEFAULT_CLOUDINARY;
+    try {
+        document.getElementById('cld-cloud').value  = cld.cloudName    || '';
+        document.getElementById('cld-preset').value = cld.uploadPreset || '';
+    } catch(e) {}
+    // Firebase가 이미 설정된 경우 닫기 버튼 노출
+    if (db) {
+        const closeBtn = document.getElementById('setup-close-btn');
+        if (closeBtn) closeBtn.style.display = 'block';
+    }
+    document.getElementById('setup-overlay').classList.add('show');
+};
+
+tryLoadSavedConfig(); // 항상 자동 연결 (실패해도 모달은 뜨지 않음)
+
+// ── 유저 ─────────────────────────────────────────────────────
+let currentUser      = null;
+let currentSharedType = 'tip';
+let allSharedDocs    = [];
+// 폼별 선택된 파일 저장소
+const formPhotos = {};
+
+// ── 프로젝트 상태 ──────────────────────────────────────────────
+const projectsData    = { me: { active: [], done: [] }, her: { active: [], done: [] } };
+const projectLogsData = { me: [], her: [] };
+const expandedProjects = new Set(); // 열려 있는 proj-logs 추적 (재렌더 후 복원용)
+const commentCounts   = new Map();  // postId → 댓글수 (클라이언트 캐시, Firestore 업데이트 없이 버튼 갱신)
+const editKeptPhotos  = new Map();  // postId → 수정 중 유지할 사진 URL 배열
+
+window.setUser = function(name) {
+    currentUser = name;
+    localStorage.setItem('craftUser', name);
+    // CSS .post-own-btns 표시를 위해 body에 현재 사용자 기록
+    document.body.dataset.user = name;
+    // 헤더 부제 업데이트 (현재 사용자 표시)
+    const label = document.getElementById('header-user-label');
+    if (label) label.textContent = name === '민형' ? '✂️ 민형  |  🌿 소연' : '✂️ 민형  |  🌿 소연';
+    // 홈 인사말 업데이트
+    const ht = document.getElementById('home-title');
+    const hs = document.getElementById('home-subtitle');
+    if (ht) ht.textContent = name === '민형' ? '안녕하세요, 민형님! ✂️' : '안녕하세요, 소연님! 🌿';
+    if (hs) hs.textContent = name === '민형'
+        ? '오늘도 좋은 작업 하세요! 소연의 작업도 확인해봐요 🌿'
+        : '오늘도 즐거운 작업 하세요! 민형의 작업도 확인해봐요 ✂️';
+};
+
+// ★ 사용자 초기화 (window.setUser가 정의된 직후에 실행)
+// tryLoadSavedConfig()는 line 901에서 호출되지만 그 시점엔 setUser가 미정의.
+// 여기서 setUser가 정의된 뒤 곧바로 저장된 사용자를 복원함.
+{
+    const _saved = localStorage.getItem('craftUser');
+    if (_saved) {
+        setUser(_saved);
+    } else {
+        document.getElementById('welcome-overlay').classList.add('show');
+    }
+}
+
+// 처음 한 번만 이름 선택 (welcome overlay)
+window.selectUser = function(name) {
+    document.getElementById('welcome-overlay').classList.remove('show');
+    setUser(name);
+};
+
+// ── 탭 ───────────────────────────────────────────────────────
+window.switchTab = function(tab, el) {
+    document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(e => e.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    el.classList.add('active');
+};
+
+// ── 폼 ───────────────────────────────────────────────────────
+window.openForm = function(space, section) {
+    const owner = space === 'me' ? '민형' : (space === 'her' ? '소연' : null);
+    if (owner && currentUser !== owner) {
+        showToast(`${owner}의 공간이에요! ${owner}으로 선택해주세요.`); return;
+    }
+    if (!currentUser) { showToast('먼저 이름을 선택해주세요!'); return; }
+    document.getElementById(`form-${space}-${section}`).classList.add('open');
+};
+
+window.closeForm = function(key) {
+    document.getElementById(`form-${key}`).classList.remove('open');
+    // 사진 초기화
+    formPhotos[key] = [];
+    renderPreviews(key);
+};
+
+// ── 공유 공간 타입 ────────────────────────────────────────────
+window.setSharedType = function(type, el) {
+    currentSharedType = type;
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+};
+
+// ── 프로젝트 관리 ─────────────────────────────────────────────
+window.openNewProject = function(space) {
+    const f = document.getElementById(`newproj-${space}`);
+    if (f) { f.classList.add('open'); document.getElementById(`newproj-name-${space}`)?.focus(); }
+};
+window.closeNewProject = function(space) {
+    const f = document.getElementById(`newproj-${space}`);
+    if (f) { f.classList.remove('open'); document.getElementById(`newproj-name-${space}`).value = ''; }
+};
+window.createProject = async function(space) {
+    if (!db) { showToast('Firebase 설정을 먼저 해주세요.'); return; }
+    // 로그인 안 된 경우 → 이름 선택 화면 표시
+    if (!currentUser) {
+        document.getElementById('welcome-overlay').classList.add('show');
+        const cb = document.getElementById('welcome-cancel-btn');
+        if (cb) cb.style.display = 'inline-block';
+        return;
+    }
+    const nameEl = document.getElementById(`newproj-name-${space}`);
+    const name = nameEl.value.trim();
+    if (!name) { showToast('프로젝트 이름을 입력해주세요!'); return; }
+    // space에 따라 작성자 결정 (me=민형, her=소연)
+    const author = space === 'me' ? '민형' : '소연';
+    try {
+        await addDoc(collection(db, 'projects'), {
+            name, author, space, status: 'active',
+            createdAt: serverTimestamp(), completedAt: null
+        });
+        closeNewProject(space);
+        showToast(`"${name}" 프로젝트 시작! 🎉`);
+    } catch(e) { showToast('오류: ' + e.message); }
+};
+window.completeProject = async function(projId, projName) {
+    if (!db) return;
+    if (!confirm(`"${projName}" 프로젝트를 완료할까요?\n완료된 작업기로 이동돼요.`)) return;
+    try {
+        await updateDoc(doc(db, 'projects', projId), {
+            status: 'done', completedAt: serverTimestamp()
+        });
+        showToast('완료! 작업기로 보관됐어요. 🎊');
+    } catch(e) { showToast('오류: ' + e.message); }
+};
+window.restoreProject = async function(projId, projName) {
+    if (!db) return;
+    if (!confirm(`"${projName}"을 다시 작업중으로 되돌릴까요?`)) return;
+    try {
+        await updateDoc(doc(db, 'projects', projId), {
+            status: 'active', completedAt: null
+        });
+        showToast('다시 작업중으로 돌아왔어요! 💪');
+    } catch(e) { showToast('오류: ' + e.message); }
+};
+window.deleteProject = async function(projId, projName) {
+    if (!db) return;
+    if (!confirm(`"${projName}"을 완전히 삭제할까요?\n삭제하면 되돌릴 수 없어요.`)) return;
+    try {
+        // 프로젝트에 딸린 일지도 함께 삭제
+        const logsSnap = await getDocs(
+            query(collection(db, 'posts'), where('projectId', '==', projId))
+        );
+        const delPromises = logsSnap.docs.map(d => deleteDoc(doc(db, 'posts', d.id)));
+        delPromises.push(deleteDoc(doc(db, 'projects', projId)));
+        await Promise.all(delPromises);
+        showToast('삭제했어요.');
+    } catch(e) { showToast('오류: ' + e.message); }
+};
+window.toggleProjectLogs = function(projId) {
+    const el = document.getElementById(`plogs-${projId}`);
+    if (!el) return;
+    if (el.classList.contains('open')) {
+        el.classList.remove('open');
+        expandedProjects.delete(projId);
+    } else {
+        el.classList.add('open');
+        expandedProjects.add(projId);
+        document.getElementById(`logtext-${projId}`)?.focus();
+    }
+};
+window.openProjectLog = function(projId) {
+    const el = document.getElementById(`plogs-${projId}`);
+    if (el) { el.classList.add('open'); expandedProjects.add(projId); }
+    document.getElementById(`logtext-${projId}`)?.focus();
+};
+window.closeProjectLog = function(projId) { /* 폼이 항상 표시되므로 아무 동작 없음 */ };
+window.submitProjectLog = async function(projId, space) {
+    if (!db) return;
+    const el = document.getElementById(`logtext-${projId}`);
+    const text = (el?.value || '').trim();
+    if (!text) { showToast('내용을 입력해주세요!'); return; }
+    const key = `proj-${projId}`;
+    const author = space === 'me' ? '민형' : '소연';
+    const submitBtn = document.getElementById(`submit-${key}`);
+    const notice    = document.getElementById(`upn-${key}`);
+    const hasPhotos = (formPhotos[key] || []).length > 0;
+    if (submitBtn) submitBtn.disabled = true;
+    if (hasPhotos && notice) notice.classList.add('show');
+    try {
+        const photos = await uploadPhotos(key);
+        await addDoc(collection(db, 'posts'), {
+            author, space, section: 'project-log',
+            projectId: projId, content: text,
+            photos, likes: 0, timestamp: serverTimestamp()
+        });
+        if (el) el.value = '';
+        formPhotos[key] = [];
+        renderPreviews(key);
+        closeProjectLog(projId);
+        showToast(photos.length ? '📷 일지를 올렸어요!' : '일지를 올렸어요! ✍️');
+    } catch(e) {
+        showToast('저장 오류: ' + e.message);
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (notice) notice.classList.remove('show');
+    }
+};
+
+// ══════════════════════════════════════════
+// ── 사진 처리 ──────────────────────────────
+// ══════════════════════════════════════════
+
+// Canvas API로 클라이언트 압축 (최대 1200px, JPEG 72%)
+function compressImage(file) {
+    return new Promise(resolve => {
+        const img    = new Image();
+        const objUrl = URL.createObjectURL(file);
+        img.onload = () => {
+            const MAX  = 1200;
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w > MAX || h > MAX) {
+                if (w >= h) { h = Math.round(h * MAX / w); w = MAX; }
+                else        { w = Math.round(w * MAX / h); h = MAX; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            canvas.toBlob(blob => {
+                URL.revokeObjectURL(objUrl);
+                resolve(blob);
+            }, 'image/jpeg', 0.72);
+        };
+        img.onerror = () => { URL.revokeObjectURL(objUrl); resolve(null); };
+        img.src = objUrl;
+    });
+}
+
+// 파일 선택 핸들러 (최대 2장 강제)
+window.handlePhotos = function(input, key) {
+    if (!formPhotos[key]) formPhotos[key] = [];
+    const current   = formPhotos[key];
+    const remaining = 2 - current.length;
+
+    if (remaining <= 0) {
+        showToast('이미 2장이 선택되어 있어요!');
+        input.value = '';
+        return;
+    }
+
+    const selected = Array.from(input.files);
+    if (selected.length > remaining) {
+        showToast(`${remaining}장만 추가할 수 있어요 (최대 2장)`);
+    }
+
+    const toAdd = selected.slice(0, remaining);
+    formPhotos[key] = [...current, ...toAdd];
+    input.value = ''; // 동일 파일 재선택 허용
+    renderPreviews(key);
+};
+
+// 썸네일 미리보기 렌더링
+function renderPreviews(key) {
+    const prev = document.getElementById(`prev-${key}`);
+    const zone = document.getElementById(`zone-${key}`);
+    if (!prev) return;
+
+    const files = formPhotos[key] || [];
+    prev.innerHTML = '';
+
+    files.forEach((f, i) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const item = document.createElement('div');
+            item.className = 'prev-item';
+            item.innerHTML = `
+                <img src="${e.target.result}" alt="미리보기 ${i+1}">
+                <button class="prev-rm" title="삭제" onclick="removePhoto('${key}',${i})">×</button>`;
+            prev.appendChild(item);
+        };
+        reader.readAsDataURL(f);
+    });
+
+    // 2장 다 찼으면 선택 버튼 비활성화
+    if (zone) zone.classList.toggle('full', files.length >= 2);
+}
+
+// 미리보기에서 특정 사진 제거
+window.removePhoto = function(key, idx) {
+    if (formPhotos[key]) {
+        formPhotos[key].splice(idx, 1);
+        renderPreviews(key);
+        // 수정 폼 key인 경우 zone 상태도 갱신 (edit-${postId} 형식)
+        if (key.startsWith('edit-')) updateEditZone(key.replace('edit-', ''));
+    }
+};
+
+// 압축 후 Cloudinary에 업로드, URL 배열 반환
+async function uploadPhotos(key) {
+    const files = formPhotos[key] || [];
+    if (!files.length) return [];
+    if (!cloudinaryConfig) {
+        showToast('Cloudinary 설정이 없어 사진 없이 올려요.');
+        formPhotos[key] = [];
+        return [];
+    }
+
+    const { cloudName, uploadPreset } = cloudinaryConfig;
+    const urls = [];
+    for (const file of files) {
+        const compressed = await compressImage(file);
+        if (!compressed) continue;
+        const form = new FormData();
+        form.append('file', compressed, 'photo.jpg');
+        form.append('upload_preset', uploadPreset);
+        const res  = await fetch(
+            `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+            { method: 'POST', body: form }
+        );
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error('Cloudinary 업로드 실패: ' + (errData.error?.message || `HTTP ${res.status}`));
+        }
+        const data = await res.json();
+        urls.push(data.secure_url);
+    }
+    formPhotos[key] = []; // 업로드 후 초기화
+    return urls;
+}
+
+// ── 글 수정용 사진 처리 ────────────────────────────────────────
+
+// 수정 폼의 사진 zone 상태 업데이트 (kept + new 합산)
+function updateEditZone(postId) {
+    const zone  = document.getElementById(`zone-edit-${postId}`);
+    if (!zone) return;
+    const total = (editKeptPhotos.get(postId) || []).length
+                + (formPhotos[`edit-${postId}`] || []).length;
+    zone.classList.toggle('full', total >= 2);
+}
+
+// 수정 폼에서 기존 사진 제거
+window.removeEditKeptPhoto = function(postId, url, btn) {
+    const kept = editKeptPhotos.get(postId) || [];
+    editKeptPhotos.set(postId, kept.filter(u => u !== url));
+    btn.closest('.prev-item')?.remove();
+    updateEditZone(postId);
+};
+
+// 수정 폼에서 새 사진 추가 (kept + new 합산 최대 2장)
+window.handleEditPhotos = function(input, postId) {
+    const key  = `edit-${postId}`;
+    if (!formPhotos[key]) formPhotos[key] = [];
+    const kept      = editKeptPhotos.get(postId) || [];
+    const current   = formPhotos[key];
+    const remaining = 2 - kept.length - current.length;
+    if (remaining <= 0) { showToast('이미 2장이에요!'); input.value = ''; return; }
+    const toAdd = Array.from(input.files).slice(0, remaining);
+    if (Array.from(input.files).length > remaining) showToast(`${remaining}장만 추가할 수 있어요`);
+    formPhotos[key] = [...current, ...toAdd];
+    input.value = '';
+    renderPreviews(key);
+    updateEditZone(postId);
+};
+
+// ── 글 제출 ───────────────────────────────────────────────────
+window.submitPost = async function(space, section) {
+    if (!db) { showToast('Firebase 설정을 먼저 완료해주세요.'); return; }
+    const el   = document.getElementById(`text-${space}-${section}`);
+    const text = el.value.trim();
+    if (!text) { showToast('내용을 입력해주세요!'); return; }
+
+    const author  = space === 'me' ? '민형' : '소연';
+    const key     = `${space}-${section}`;
+    const submitBtn = document.getElementById(`submit-${key}`);
+    const notice    = document.getElementById(`upn-${key}`);
+    const hasPhotos = (formPhotos[key] || []).length > 0;
+
+    submitBtn.disabled = true;
+    if (hasPhotos && notice) notice.classList.add('show');
+
+    try {
+        const photos = await uploadPhotos(key);
+        await addDoc(collection(db, 'posts'), {
+            author, space, section, content: text,
+            photos, likes: 0, timestamp: serverTimestamp()
+        });
+        el.value = '';
+        renderPreviews(key);
+        closeForm(`${space}-${section}`);
+        showToast(photos.length ? `📷 사진 ${photos.length}장과 함께 올렸어요!` : '올렸어요! 🎉');
+    } catch(e) {
+        showToast('저장 오류: ' + e.message);
+        console.error(e);
+    } finally {
+        submitBtn.disabled = false;
+        if (notice) notice.classList.remove('show');
+    }
+};
+
+window.submitShared = async function() {
+    if (!db) { showToast('Firebase 설정을 먼저 완료해주세요.'); return; }
+    if (!currentUser) { showToast('먼저 이름을 선택해주세요!'); return; }
+
+    const textEl = document.getElementById('text-shared-tip');
+    const linkEl = document.getElementById('link-shared-tip');
+    const text   = textEl.value.trim();
+    if (!text) { showToast('내용을 입력해주세요!'); return; }
+
+    const key       = 'shared-tip';
+    const submitBtn = document.getElementById(`submit-${key}`);
+    const notice    = document.getElementById(`upn-${key}`);
+    const hasPhotos = (formPhotos[key] || []).length > 0;
+
+    submitBtn.disabled = true;
+    if (hasPhotos && notice) notice.classList.add('show');
+
+    try {
+        const photos = await uploadPhotos(key);
+        await addDoc(collection(db, 'posts'), {
+            author: currentUser, space: 'shared',
+            section: currentSharedType,
+            content: text,
+            link: linkEl.value.trim() || null,
+            photos, likes: 0, timestamp: serverTimestamp()
+        });
+        textEl.value = ''; linkEl.value = '';
+        renderPreviews(key);
+        closeForm(key);
+        showToast(photos.length ? `📷 사진 ${photos.length}장과 함께 공유했어요! 💛` : '공유했어요! 💛');
+    } catch(e) {
+        showToast('저장 오류: ' + e.message);
+        console.error(e);
+    } finally {
+        submitBtn.disabled = false;
+        if (notice) notice.classList.remove('show');
+    }
+};
+
+// ── 좋아요 ────────────────────────────────────────────────────
+window.toggleLike = async function(postId, btn) {
+    if (!db) return;
+    const key   = `liked_${postId}`;
+    const liked = localStorage.getItem(key);
+    const ref   = doc(db, 'posts', postId);
+    const span  = btn.querySelector('span');
+    // DOM 즉시 업데이트 (패널이 닫히지 않도록)
+    if (liked) {
+        localStorage.removeItem(key);
+        btn.classList.remove('liked');
+        if (span) span.textContent = Math.max(0, parseInt(span.textContent||'0') - 1);
+        await updateDoc(ref, { likes: increment(-1) });
+    } else {
+        localStorage.setItem(key, '1');
+        btn.classList.add('liked');
+        if (span) span.textContent = parseInt(span.textContent||'0') + 1;
+        await updateDoc(ref, { likes: increment(1) });
+    }
+};
+
+// ── 댓글 ─────────────────────────────────────────────────────
+// btn.closest('.card')로 정확한 카드를 찾아 중복 ID 문제 해결
+window.toggleComments = async function(postId, btn) {
+    const card = btn.closest('.card');
+    const sec  = card.querySelector('.comments-section');
+    if (!sec) return;
+    const isOpen = sec.classList.contains('comments-open');
+    if (isOpen) {
+        sec.classList.remove('comments-open');
+        sec.style.display = 'none';
+    } else {
+        sec.classList.add('comments-open');
+        sec.style.display = 'block';
+        const listEl = card.querySelector('[id^="clist-"]');
+        const count = await loadComments(listEl, postId);
+        updateCommentBtn(postId, count);
+    }
+};
+
+// listEl: 댓글 목록을 렌더링할 DOM 요소 (getElementById 대신 직접 전달)
+// 반환값: 댓글 수 (버튼 카운트 표시에 사용)
+async function loadComments(listEl, postId) {
+    if (!db || !listEl) return 0;
+    // orderBy 없이 where만 사용 → 복합 인덱스 불필요, 클라이언트 정렬
+    const q    = query(collection(db, 'comments'), where('postId','==',postId));
+    const snap = await getDocs(q);
+    const sorted = [...snap.docs].sort((a,b) =>
+        (a.data().timestamp?.toMillis?.()??0) - (b.data().timestamp?.toMillis?.()??0)
+    );
+    if (sorted.length === 0) {
+        listEl.innerHTML = '<div style="color:var(--light);font-size:0.82rem;padding:6px 0;">아직 댓글이 없어요. 첫 댓글을 달아봐요!</div>';
+        return 0;
+    }
+    listEl.innerHTML = sorted.map(d => {
+        const c = d.data();
+        const isMe = c.author === currentUser;
+        return `<div class="comment">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="comment-author">${esc(c.author)}</div>
+                ${isMe ? `<button onclick="deleteComment('${d.id}','${postId}',this)"
+                    style="background:transparent;border:none;color:var(--light);font-size:0.8rem;cursor:pointer;">삭제</button>` : ''}
+            </div>
+            <div class="comment-text">${esc(c.content)}</div>
+            <div class="comment-time">${c.timestamp ? fmt(c.timestamp.toDate()) : ''}</div>
+        </div>`;
+    }).join('');
+    return sorted.length;
+}
+
+window.deleteComment = async function(commentId, postId, btn) {
+    if (!db) return;
+    if (!confirm('댓글을 삭제할까요?')) return;
+    await deleteDoc(doc(db, 'comments', commentId));
+    // 버튼이 속한 카드에서 listEl 찾기
+    const card   = btn.closest('.card');
+    const listEl = card.querySelector('[id^="clist-"]');
+    const count  = await loadComments(listEl, postId);
+    updateCommentBtn(postId, count);
+    showToast('댓글을 삭제했어요.');
+};
+
+window.submitComment = async function(postId, btn) {
+    if (!db) return;
+    // currentUser가 null이면 localStorage에서 복구 시도
+    if (!currentUser) {
+        const saved = localStorage.getItem('craftUser');
+        if (saved) { setUser(saved); }
+        else {
+            document.getElementById('welcome-overlay').classList.add('show');
+            const cb = document.getElementById('welcome-cancel-btn');
+            if (cb) cb.style.display = 'inline-block';
+            return;
+        }
+    }
+    // btn.closest('.card')로 정확한 카드의 input을 찾아 중복 ID 문제 해결
+    const card   = btn.closest('.card');
+    const input  = card.querySelector('.comment-input');
+    const listEl = card.querySelector('[id^="clist-"]');
+    const text   = input.value.trim();
+    if (!text) return;
+    try {
+        await addDoc(collection(db, 'comments'), {
+            postId, author: currentUser, content: text, timestamp: serverTimestamp()
+        });
+        input.value = '';
+        const count = await loadComments(listEl, postId);
+        updateCommentBtn(postId, count);
+    } catch(e) { showToast('댓글 오류: ' + e.message); }
+};
+
+// ── 글 삭제 / 수정 ───────────────────────────────────────────
+window.deletePost = async function(postId, btn) {
+    if (!confirm('이 글을 삭제할까요?')) return;
+    try {
+        await deleteDoc(doc(db, 'posts', postId));
+        // 같은 글이 여러 섹션에 표시될 수 있으므로 모두 제거
+        document.querySelectorAll(`#card-${postId}`).forEach(el => el.remove());
+        showToast('삭제했어요.');
+    } catch(e) { showToast('삭제 오류: ' + e.message); }
+};
+
+window.editPost = function(postId, btn) {
+    const card      = btn.closest('.card');
+    const contentEl = card.querySelector(`#content-${postId}`);
+    if (!contentEl) return;
+    if (card.querySelector(`#edit-area-${postId}`)) return;
+
+    // 순수 텍스트 (과거 리터럴 <br> → \n 변환)
+    const rawContent  = card.dataset.raw !== undefined ? card.dataset.raw : (card.dataset.content || '');
+    const editContent = rawContent.replace(/<br\s*\/?>/gi, '\n');
+
+    // 현재 사진 목록 (card-photo[data-url])
+    const currentPhotos = [...card.querySelectorAll('.card-photo[data-url]')].map(el => el.dataset.url);
+    editKeptPhotos.set(postId, [...currentPhotos]);
+    formPhotos[`edit-${postId}`] = [];
+
+    // 기존 사진 미리보기 HTML
+    const keptHtml = currentPhotos.map((url, i) => `
+        <div class="prev-item" id="ekept-${postId}-${i}">
+            <img src="${url}" alt="기존사진${i+1}">
+            <button class="prev-rm" onclick="removeEditKeptPhoto('${postId}','${esc(url)}',this)" title="삭제">×</button>
+        </div>`).join('');
+
+    contentEl.style.display = 'none';
+    const editArea = document.createElement('div');
+    editArea.id = `edit-area-${postId}`;
+    editArea.innerHTML = `
+        <textarea class="form-textarea" id="edit-text-${postId}" style="margin-bottom:10px;"></textarea>
+        ${currentPhotos.length ? `
+        <div class="form-label" style="font-size:0.82rem;color:var(--mid);margin-bottom:6px;">📷 현재 사진 (× 버튼으로 삭제)</div>
+        <div class="photo-preview" id="edit-kept-${postId}">${keptHtml}</div>` : ''}
+        <div class="form-label" style="font-size:0.82rem;color:var(--mid);margin-bottom:6px;">📷 사진 추가 (총 2장까지)</div>
+        <div class="photo-zone" id="zone-edit-${postId}"
+             onclick="document.getElementById('edit-ph-${postId}').click()">
+            📷 사진 선택하기<div class="zone-sub">자동 압축</div>
+        </div>
+        <input type="file" id="edit-ph-${postId}" accept="image/*" multiple style="display:none"
+               onchange="handleEditPhotos(this,'${postId}')">
+        <div class="photo-preview" id="prev-edit-${postId}"></div>
+        <div class="upload-notice" id="upn-edit-${postId}">⏳ 업로드 중...</div>
+        <div class="form-row">
+            <button class="btn-cancel" onclick="cancelEdit('${postId}',this)">취소</button>
+            <button class="btn-add" id="submit-edit-${postId}" onclick="saveEdit('${postId}',this)">저장</button>
+        </div>`;
+    contentEl.after(editArea);
+    const ta = card.querySelector(`#edit-text-${postId}`);
+    if (ta) { ta.value = editContent; ta.focus(); }
+    // 초기 zone 상태 업데이트
+    updateEditZone(postId);
+};
+
+window.cancelEdit = function(postId, btn) {
+    const card = btn.closest('.card');
+    card.querySelector(`#edit-area-${postId}`)?.remove();
+    const el = card.querySelector(`#content-${postId}`);
+    if (el) el.style.display = '';
+    // 편집 상태 초기화
+    editKeptPhotos.delete(postId);
+    delete formPhotos[`edit-${postId}`];
+};
+
+window.saveEdit = async function(postId, btn) {
+    const card    = btn.closest('.card');
+    const newText = card.querySelector(`#edit-text-${postId}`)?.value.trim();
+    if (!newText) { showToast('내용을 입력해주세요!'); return; }
+
+    const editKey    = `edit-${postId}`;
+    const submitBtn  = card.querySelector(`#submit-edit-${postId}`);
+    const notice     = card.querySelector(`#upn-edit-${postId}`);
+    const hasNew     = (formPhotos[editKey] || []).length > 0;
+    if (submitBtn) submitBtn.disabled = true;
+    if (hasNew && notice) notice.classList.add('show');
+
+    try {
+        const keptPhotos = editKeptPhotos.get(postId) || [];
+        const newPhotos  = await uploadPhotos(editKey);
+        const allPhotos  = [...keptPhotos, ...newPhotos];
+
+        await updateDoc(doc(db, 'posts', postId), { content: newText, photos: allPhotos });
+
+        // 편집 상태 초기화
+        editKeptPhotos.delete(postId);
+        delete formPhotos[editKey];
+
+        // 카드 DOM 즉시 반영
+        card.querySelector(`#edit-area-${postId}`)?.remove();
+        const contentEl = card.querySelector(`#content-${postId}`);
+        if (contentEl) {
+            contentEl.innerHTML = esc(newText).replace(/&lt;br&gt;/gi, '<br>');
+            contentEl.style.display = '';
+        }
+        card.dataset.raw     = newText;
+        card.dataset.content = esc(newText);
+
+        // 사진 영역 DOM 갱신
+        const oldPhotoArea = card.querySelector('.card-photos');
+        if (allPhotos.length > 0) {
+            const newPhotoHtml = `<div class="card-photos">${allPhotos.map(url =>
+                `<div class="card-photo" data-url="${esc(url)}" onclick="openLightbox('${url}')">
+                    <img src="${url}" alt="작업 사진" loading="lazy">
+                </div>`).join('')}</div>`;
+            if (oldPhotoArea) {
+                oldPhotoArea.outerHTML = newPhotoHtml;
+            } else {
+                card.querySelector(`#content-${postId}`)?.insertAdjacentHTML('afterend', newPhotoHtml);
+            }
+        } else {
+            oldPhotoArea?.remove();
+        }
+        showToast('수정했어요! ✏️');
+    } catch(e) {
+        showToast('수정 오류: ' + e.message);
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (notice) notice.classList.remove('show');
+    }
+};
+
+// ── 라이트박스 ────────────────────────────────────────────────
+window.openLightbox = function(url) {
+    document.getElementById('lb-img').src = url;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+};
+window.closeLightbox = function() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+};
+
+// ── 카드 렌더링 ───────────────────────────────────────────────
+const SECTION_LABELS = {
+    current: '🔨 진행중인 작업', idea: '💡 아이디어',
+    plan: '📅 작업 계획',       tip:  '🔑 꿀팁',
+    link:  '🛒 제품 추천',      'project-log': '📝 작업 일지'
+};
+const AUTHOR_ICONS = { '민형': '✂️', '소연': '🌿' };
+
+function renderCard(id, d, showAuthor = false) {
+    const liked   = localStorage.getItem(`liked_${id}`) ? 'liked' : '';
+    const timeStr = d.timestamp ? fmt(d.timestamp.toDate()) : '방금';
+    const icon    = AUTHOR_ICONS[d.author] || '';
+
+    // 사진 HTML (data-url: 수정 시 기존 사진 참조용)
+    const photosHtml = (d.photos && d.photos.length)
+        ? `<div class="card-photos">${
+            d.photos.map(url =>
+                `<div class="card-photo" data-url="${esc(url)}" onclick="openLightbox('${url}')">
+                    <img src="${url}" alt="작업 사진" loading="lazy">
+                </div>`
+            ).join('')
+          }</div>`
+        : '';
+
+    // CSS(body[data-user])로 자기 글 버튼만 표시 — 렌더 시점 currentUser 타이밍 문제 해결
+    const editDelBtns = `<span class="post-own-btns" data-author="${esc(d.author||'')}">
+        <button class="btn-edit-post" onclick="editPost('${id}',this)">수정</button>
+        <button class="btn-del-post"  onclick="deletePost('${id}',this)">삭제</button>
+    </span>`;
+
+    // 댓글 수: 클라이언트 캐시 우선, 없으면 Firestore 필드 사용
+    const commentCount = commentCounts.get(id) ?? (d.commentCount || 0);
+    const commentBtnLabel = `💬 댓글${commentCount > 0 ? ` ${commentCount}` : ''}`;
+
+    // 본문 표시: \n→<br> 변환, 과거 잘못 저장된 리터럴 <br> 태그도 줄바꿈으로 처리
+    const displayContent = esc(d.content).replace(/&lt;br&gt;/gi, '<br>');
+
+    return `
+    <div class="card" id="card-${id}"
+         data-content="${esc(d.content)}"
+         data-raw="${rawEnc(d.content)}"
+         data-author="${esc(d.author||'')}">
+        <div class="card-meta">
+            <span>${showAuthor ? `<span class="card-author">${icon} ${esc(d.author)}</span> · ` : ''}${SECTION_LABELS[d.section] || d.section}</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <span style="color:var(--light);font-size:0.82rem;">${timeStr}</span>
+                ${editDelBtns}
+            </div>
+        </div>
+        <div class="card-content" id="content-${id}">${displayContent}</div>
+        ${photosHtml}
+        ${d.link ? `<a class="card-link" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 링크 보기</a>` : ''}
+        <div class="card-actions">
+            <button class="btn-heart ${liked}" onclick="toggleLike('${id}', this)">❤️ <span>${d.likes || 0}</span></button>
+            <button class="btn-comment" data-comment-pid="${id}" onclick="toggleComments('${id}',this)">${commentBtnLabel}</button>
+        </div>
+        <div class="comments-section" id="comments-${id}">
+            <div id="clist-${id}"></div>
+            <div class="comment-input-row">
+                <input class="comment-input" id="cinput-${id}" placeholder="응원 댓글 달기..."
+                       onkeydown="if(event.key==='Enter'&&!event.shiftKey){submitComment('${id}',this);event.preventDefault();}"/>
+                <button class="btn-add" onclick="submitComment('${id}',this)">등록</button>
+            </div>
+        </div>
+    </div>`;
+}
+
+// ── 실시간 구독 ───────────────────────────────────────────────
+function sortByTime(docs) {
+    return [...docs].sort((a, b) => {
+        const ta = a.data().timestamp?.toMillis?.() ?? 0;
+        const tb = b.data().timestamp?.toMillis?.() ?? 0;
+        return tb - ta;
+    });
+}
+
+function renderWithMonthGroups(sortedDocs, showAuthor) {
+    if (!sortedDocs.length) return '<div class="empty">아직 기록이 없어요. 첫 번째 글을 남겨봐요! ✍️</div>';
+    let html = '', lastMonth = '';
+    for (const d of sortedDocs) {
+        const data = d.data();
+        const ts   = data.timestamp?.toDate?.();
+        if (ts) {
+            const mk = `${ts.getFullYear()}년 ${ts.getMonth()+1}월`;
+            if (mk !== lastMonth) {
+                html += `<div class="month-divider">${mk}</div>`;
+                lastMonth = mk;
+            }
+        }
+        html += renderCard(d.id, data, showAuthor);
+    }
+    return html;
+}
+
+function initSubscriptions() {
+    // 홈 피드 — orderBy 단독 사용 (복합 인덱스 불필요)
+    onSnapshot(
+        query(collection(db, 'posts'), orderBy('timestamp', 'desc')),
+        snap => {
+            const feed = document.getElementById('home-feed');
+            if (snap.empty) {
+                feed.innerHTML = '<div class="empty">아직 아무도 글을 남기지 않았어요. 첫 번째 기록을 남겨봐요! ✍️</div>';
+                return;
+            }
+            const homeDocs = snap.docs.slice(0, 30);
+            feed.innerHTML = homeDocs.map(d => renderCard(d.id, d.data(), true)).join('');
+            loadAllCommentCounts(homeDocs.map(d => d.id));
+        },
+        err => console.error('홈 피드 오류:', err)
+    );
+
+    // 작업 계획 섹션 (아이디어 메뉴 제거됨)
+    [['me'],['her']].forEach(([space]) => {
+        ['plan'].forEach(section => {
+            const q = query(
+                collection(db,'posts'),
+                where('space','==',space),
+                where('section','==',section)
+            );
+            onSnapshot(q, snap => {
+                const el = document.getElementById(`posts-${space}-${section}`);
+                if (el) {
+                    const sorted = sortByTime(snap.docs);
+                    el.innerHTML = renderWithMonthGroups(sorted, false);
+                    loadAllCommentCounts(sorted.map(d => d.id));
+                }
+            }, err => {
+                console.error(`${space}-${section} 오류:`, err);
+            });
+        });
+    });
+
+    // 공유 공간
+    onSnapshot(
+        query(collection(db,'posts'), where('space','==','shared')),
+        snap => {
+            allSharedDocs = sortByTime(snap.docs);
+            renderShared();
+            loadAllCommentCounts(allSharedDocs.map(d => d.id));
+        },
+        err => console.error('공유 공간 오류:', err)
+    );
+
+    // 프로젝트 구독
+    ['me','her'].forEach(space => {
+        // 프로젝트 목록
+        onSnapshot(
+            query(collection(db, 'projects'), where('space','==',space)),
+            snap => {
+                const active = [], done = [];
+                snap.docs.forEach(d => {
+                    const data = d.data();
+                    if (data.status === 'done') done.push([d.id, data]);
+                    else active.push([d.id, data]);
+                });
+                active.sort((a,b) => (b[1].createdAt?.toMillis?.()??0) - (a[1].createdAt?.toMillis?.()??0));
+                done.sort((a,b) => (b[1].completedAt?.toMillis?.()??0) - (a[1].completedAt?.toMillis?.()??0));
+                projectsData[space] = { active, done };
+                renderProjects(space);
+            },
+            err => console.error(`projects-${space} 오류:`, err)
+        );
+        // 프로젝트 일지 (section='project-log')
+        onSnapshot(
+            query(collection(db,'posts'), where('space','==',space), where('section','==','project-log')),
+            snap => {
+                const sorted = sortByTime(snap.docs);
+                projectLogsData[space] = sorted;
+                renderProjects(space);
+                loadAllCommentCounts(sorted.map(d => d.id));
+            },
+            err => console.error(`project-logs-${space} 오류:`, err)
+        );
+    });
+}
+
+// ── 공유 공간 필터 ─────────────────────────────────────────────
+let currentFilter = 'all';
+window.filterShared = function(type, el) {
+    currentFilter = type;
+    document.querySelectorAll('.pills .pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderShared();
+};
+
+function renderShared() {
+    const el   = document.getElementById('posts-shared');
+    const docs = currentFilter === 'all'
+        ? allSharedDocs
+        : allSharedDocs.filter(d => d.data().section === currentFilter);
+    el.innerHTML = docs.length === 0
+        ? '<div class="empty">아직 공유된 내용이 없어요! ✍️</div>'
+        : docs.map(d => renderCard(d.id, d.data(), true)).join('');
+}
+
+// ── 프로젝트 렌더링 ───────────────────────────────────────────
+function renderProjectCard(projId, d, logsForProj, isActive) {
+    const startStr  = d.createdAt   ? fmt(d.createdAt.toDate())   : '-';
+    const doneStr   = d.completedAt ? fmt(d.completedAt.toDate())  : null;
+    const postCount = logsForProj.length;
+    const space     = d.space;
+    const key       = `proj-${projId}`;
+    const isOpen    = expandedProjects.has(projId);
+
+    const logsHtml = postCount === 0
+        ? '<div class="empty" style="padding:12px 0 4px;">아직 일지가 없어요. 첫 일지를 남겨봐요! ✍️</div>'
+        : logsForProj.map(p => renderCard(p.id, p.data())).join('');
+
+    const photoZone = isActive ? `
+        <label class="form-label" style="margin-top:10px;">📷 작업 사진 (최대 2장)</label>
+        <div class="photo-zone" id="zone-${key}" onclick="document.getElementById('ph-${key}').click()">
+            📷 사진 선택하기<div class="zone-sub">자동 압축</div>
+        </div>
+        <input type="file" id="ph-${key}" accept="image/*" multiple style="display:none"
+               onchange="handlePhotos(this,'${key}')">
+        <div class="photo-preview" id="prev-${key}"></div>
+        <div class="upload-notice" id="upn-${key}">⏳ 업로드 중...</div>` : '';
+
+    // 일지 쓰기 폼 — proj-logs 안에 항상 표시 (별도 열기 버튼 없음)
+    const logForm = isActive ? `
+        <div id="logform-${projId}" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+            <textarea class="form-textarea" id="logtext-${projId}"
+                placeholder="오늘의 작업을 기록해봐요..."></textarea>
+            ${photoZone}
+            <div class="form-row" style="margin-top:8px;">
+                <button class="btn-add" id="submit-${key}"
+                    onclick="submitProjectLog('${projId}','${space}')">올리기</button>
+            </div>
+        </div>` : '';
+
+    const periodBadge = !isActive && doneStr
+        ? `<span class="proj-done-period">완료: ${doneStr}</span>` : '';
+
+    // 완료된 작업 전용: 복원 + 삭제 버튼
+    const doneActions = !isActive ? `
+        <div class="proj-done-actions">
+            <button class="btn-proj-restore" onclick="restoreProject('${projId}','${esc(d.name)}')">↩ 작업중으로 변경</button>
+            <button class="btn-proj-del"     onclick="deleteProject('${projId}','${esc(d.name)}')">🗑 삭제</button>
+        </div>` : '';
+
+    return `
+    <div class="proj-card ${isActive ? '' : 'done'}" id="projcard-${projId}">
+        <div class="proj-header">
+            <div class="proj-header-left" onclick="toggleProjectLogs('${projId}')">
+                <span class="proj-name">${isActive ? '📁' : '✅'} ${esc(d.name)}</span>
+            </div>
+            ${isActive ? `<button class="btn-proj btn-proj-complete"
+                onclick="completeProject('${projId}','${esc(d.name)}')">완료</button>` : ''}
+        </div>
+        <div class="proj-meta" style="cursor:pointer;" onclick="toggleProjectLogs('${projId}')">시작: ${startStr} · 일지 ${postCount}개</div>
+        ${periodBadge}
+        ${doneActions}
+        <div class="proj-logs${isOpen ? ' open' : ''}" id="plogs-${projId}">
+            ${logForm}
+            ${logsHtml}
+        </div>
+    </div>`;
+}
+
+function renderProjects(space) {
+    const data    = projectsData[space];
+    const logs    = projectLogsData[space];
+    const activeEl = document.getElementById(`projects-${space}-active`);
+    const doneEl   = document.getElementById(`projects-${space}-done`);
+    if (!activeEl || !doneEl) return;
+
+    const icon = space === 'me' ? '✂️' : '🌿';
+
+    if (data.active.length === 0) {
+        activeEl.innerHTML = `<div class="empty">진행중인 작업이 없어요.<br>+ 새작업 버튼을 눌러 시작해봐요!</div>`;
+    } else {
+        activeEl.innerHTML = data.active.map(([id, d]) => {
+            const projLogs = logs.filter(p => p.data().projectId === id);
+            return renderProjectCard(id, d, projLogs, true);
+        }).join('');
+    }
+    if (data.done.length === 0) {
+        doneEl.innerHTML = `<div class="empty">완료된 작업이 아직 없어요. 파이팅! ${icon}</div>`;
+    } else {
+        doneEl.innerHTML = data.done.map(([id, d]) => {
+            const projLogs = logs.filter(p => p.data().projectId === id);
+            return renderProjectCard(id, d, projLogs, false);
+        }).join('');
+    }
+
+    // renderProjectCard에서 expandedProjects 참조해 class를 직접 렌더링하므로 추가 복원 불필요
+}
+
+// ── 유틸 ─────────────────────────────────────────────────────
+function esc(t) {
+    return String(t||'')
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+        .replace(/\n/g,'<br>');
+}
+// data-* 속성용 인코딩: 줄바꿈을 &#10;으로 (JS .dataset 읽을 때 \n으로 복원됨)
+function rawEnc(t) {
+    return String(t||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/\n/g,'&#10;');
+}
+// 댓글 수 버튼 일괄 업데이트 (같은 글이 여러 탭에 표시될 수 있으므로 querySelectorAll)
+function updateCommentBtn(postId, count) {
+    commentCounts.set(postId, count);
+    document.querySelectorAll(`[data-comment-pid="${postId}"]`).forEach(btn => {
+        btn.innerHTML = `💬 댓글${count > 0 ? ` ${count}` : ''}`;
+    });
+}
+// 초기 렌더링 후 모든 포스트의 댓글 수를 비동기로 일괄 로드
+async function loadAllCommentCounts(postIds) {
+    for (const postId of postIds) {
+        if (commentCounts.has(postId)) continue; // 이미 캐시된 경우 스킵
+        try {
+            const q = query(collection(db, 'comments'), where('postId','==',postId));
+            const snap = await getDocs(q);
+            updateCommentBtn(postId, snap.size);
+        } catch(e) { /* 개별 실패는 무시 */ }
+    }
+}
+function fmt(date) {
+    if (!date) return '';
+    const now  = new Date();
+    const diff = (now - date) / 1000;
+    if (diff < 60)   return '방금';
+    if (diff < 3600) return `${Math.floor(diff/60)}분 전`;
+    const m  = date.getMonth()+1, day = date.getDate();
+    const hh = String(date.getHours()).padStart(2,'0');
+    const mm = String(date.getMinutes()).padStart(2,'0');
+    const today = new Date();
+    if (date.getFullYear() === today.getFullYear()
+        && m === today.getMonth()+1
+        && day === today.getDate()) return `오늘 ${hh}:${mm}`;
+    return `${m}월 ${day}일 ${hh}:${mm}`;
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+}
+window.showToast = showToast;
+
+// 스크롤 탑 버튼
+window.addEventListener('scroll', () => {
+    const btn = document.getElementById('scroll-top');
+    if (btn) btn.classList.toggle('show', window.scrollY > 300);
+});
+</script>
+</body>
+</html>
